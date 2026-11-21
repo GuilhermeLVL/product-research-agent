@@ -10,10 +10,10 @@ Focar o ciclo em uma oportunidade — é ela que orienta soluções e a busca de
 # Entradas
 
 - `03-ost.md`, `02-users.md`, `01-outcome.md`, `state.json`.
-- Método externo opcional: `pm-product-discovery:opportunity-solution-tree` (Opportunity Score como sinal extra). Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 
+0. **Método externo (obrigatório se instalado):** se `pm-product-discovery:opportunity-solution-tree` (Opportunity Score como sinal extra) estiver na lista de skills disponíveis, invoque-a agora pela Skill tool, passando o contexto completo (outcome, oportunidade-alvo, dores, finalistas, caminhos em `research/<slug>/`; em modo não supervisionado, peça que não faça perguntas). Use a saída como rascunho dos passos abaixo, aplicando marcadores, fontes, template e `state.json` deste plugin, e registre em `decisions` qual método externo usou. Se não estiver instalada, pule este passo. Regras: `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`.
 1. Desça galho por galho: escolha entre as de topo, depois entre as filhas da escolhida, até uma oportunidade folha.
 2. Pontue as candidatas de 1 a 5: **tamanho** (quantos e com que frequência), **impacto no outcome**, **mercado** (concorrentes resolvem mal? marque `[hipótese]` se ainda não pesquisou), **encaixe** (restrições e estratégia), **evidência** (quanto está documentado).
 3. **Esforço não entra aqui** — ele pesa na escolha da solução.

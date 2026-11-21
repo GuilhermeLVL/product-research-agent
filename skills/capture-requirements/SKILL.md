@@ -10,10 +10,10 @@ Requisitos testáveis e rastreáveis, e um escopo de MVP aprovado.
 # Entradas
 
 - `05-solutions.md`, `06-assumptions.md`, `07-experiments.md`, `11-reuse-map.md`, `state.json`.
-- Método externo opcional: `pm-execution:job-stories`, `pm-execution:user-stories`, `pm-execution:test-scenarios`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 
+0. **Método externo (obrigatório se instalado):** se `pm-execution:job-stories`, `pm-execution:user-stories`, `pm-execution:test-scenarios` estiver na lista de skills disponíveis, invoque-a agora pela Skill tool, passando o contexto completo (outcome, oportunidade-alvo, dores, finalistas, caminhos em `research/<slug>/`; em modo não supervisionado, peça que não faça perguntas). Use a saída como rascunho dos passos abaixo, aplicando marcadores, fontes, template e `state.json` deste plugin, e registre em `decisions` qual método externo usou. Se não estiver instalada, pule este passo. Regras: `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`.
 1. Confirme com o usuário qual finalista seguir (com base em premissas, experimentos e reaproveitamento). Se escolheu sem experimento, registre o risco em `decisions`. Marque `solutions[].chosen`.
 2. Liste o que a solução precisa fazer a partir da oportunidade-alvo e do story map.
 3. Cada requisito: ID `REQ-###`, tipo (functional/nonfunctional), declaração única e testável, prioridade MoSCoW, **origem** (D#, OPP-#, A-#, referência ou `[opinião do usuário]`) e critérios de aceite (Gherkin para comportamento).

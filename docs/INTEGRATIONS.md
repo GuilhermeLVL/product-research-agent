@@ -39,7 +39,7 @@ Use `-new` para produto novo e `-existing` para feature em produto existente.
 
 ## Regras de uso (valem sobre as instruções da skill externa)
 
-1. Invoque a skill externa **só se ela aparecer na lista de skills disponíveis**. Não instale nada por conta própria.
+1. Se a skill externa **aparecer na lista de skills disponíveis, invocá-la é obrigatório** (passo 0 de cada skill). Se não aparecer, pule; não instale nada por conta própria.
 2. Passe o contexto completo (outcome, oportunidade-alvo, dores, finalistas, caminhos em `research/<slug>/`). Em modo não supervisionado, diga que ela não deve perguntar nada e deve assumir com base no contexto.
 3. A saída dela é **rascunho**: aplique os marcadores (`[fato]`, `[inferência]`, `[opinião do usuário]`, `[hipótese]`), registre fontes, use o nosso template e atualize `state.json`.
 4. Em conflito, valem as nossas regras: ordem das etapas, portões, "esforço não entra na escolha da oportunidade", condição de descarte, nada de inventar números.

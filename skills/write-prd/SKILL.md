@@ -11,10 +11,10 @@ Um documento de decisão que outra pessoa entende e aprova sem ler toda a pesqui
 
 - Todos os artefatos 01–12, `state.json`.
 - **Portão:** rode `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/research_validator.py" gate prd research/<slug>/state.json`. Se falhar (sem oportunidade-alvo ou sem premissas), diga o que falta e ofereça rodar a etapa — não invente para preencher.
-- Método externo opcional: `pm-execution:create-prd`, `pm-execution:pre-mortem`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 
+0. **Método externo (obrigatório se instalado):** se `pm-execution:create-prd`, `pm-execution:pre-mortem` estiver na lista de skills disponíveis, invoque-a agora pela Skill tool, passando o contexto completo (outcome, oportunidade-alvo, dores, finalistas, caminhos em `research/<slug>/`; em modo não supervisionado, peça que não faça perguntas). Use a saída como rascunho dos passos abaixo, aplicando marcadores, fontes, template e `state.json` deste plugin, e registre em `decisions` qual método externo usou. Se não estiver instalada, pule este passo. Regras: `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`.
 1. Preencha o template citando IDs (OPP-#, SOL-#, A-#, REQ-#, `[S#]`) em vez de repetir conteúdo.
 2. Premissas não testadas aparecem em "Riscos e premissas abertas", nunca como fato.
 3. Peça ao subagente `qa-analyst` a revisão do PRD e dos arquivos citados; corrija o que ele apontar.

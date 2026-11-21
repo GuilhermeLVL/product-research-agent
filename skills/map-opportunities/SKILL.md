@@ -10,10 +10,10 @@ Estruturar o espaço do problema para escolher onde atuar.
 # Entradas
 
 - `01-outcome.md`, `02-users.md`, `state.json`.
-- Método externo opcional: `pm-product-discovery:opportunity-solution-tree`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 
+0. **Método externo (obrigatório se instalado):** se `pm-product-discovery:opportunity-solution-tree` estiver na lista de skills disponíveis, invoque-a agora pela Skill tool, passando o contexto completo (outcome, oportunidade-alvo, dores, finalistas, caminhos em `research/<slug>/`; em modo não supervisionado, peça que não faça perguntas). Use a saída como rascunho dos passos abaixo, aplicando marcadores, fontes, template e `state.json` deste plugin, e registre em `decisions` qual método externo usou. Se não estiver instalada, pule este passo. Regras: `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`.
 1. Converta as dores `D#` em oportunidades na voz do cliente. Oportunidade nunca é solução disfarçada ("falta botão de exportar" é solução; "não consigo levar meus dados ao contador" é oportunidade).
 2. Agrupe por momento da jornada ou por job: 3–7 oportunidades de topo.
 3. Quebre cada topo em filhas até um nível que um time resolveria num ciclo. Uma filha precisa ser um jeito de atacar a mãe.

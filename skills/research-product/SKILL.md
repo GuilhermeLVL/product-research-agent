@@ -34,8 +34,9 @@ Antes de começar, leia `${CLAUDE_PLUGIN_ROOT}/docs/RESEARCH-RULES.md` (regras d
 ```
 
    Use `"mode": "unsupervised"` se veio `--sem-perguntas`.
-2. **Pedir orientação ao coach** a cada etapa: delegue ao subagente `discovery-coach` com o caminho da pesquisa; ele devolve a próxima etapa, o que falta e as perguntas a fazer. **Você** faz as perguntas ao usuário (subagentes não falam com ele).
-3. **Executar a etapa** invocando a skill correspondente (`product-research-agent:<skill>`), na ordem:
+2. **Detectar métodos externos.** Veja na lista de skills disponíveis se há skills de `pm-product-discovery:`, `pm-market-research:` ou `pm-execution:` (marketplace phuryn/pm-skills). Registre em `decisions` quais plugins estão disponíveis; as skills de etapa então **devem** usá-los no passo 0. Sem eles, siga normalmente.
+3. **Pedir orientação ao coach** a cada etapa: delegue ao subagente `discovery-coach` com o caminho da pesquisa; ele devolve a próxima etapa, o que falta e as perguntas a fazer. **Você** faz as perguntas ao usuário (subagentes não falam com ele).
+4. **Executar a etapa** invocando a skill correspondente (`product-research-agent:<skill>`), na ordem:
 
 | # | Skill | Saída | Pausa para aprovação? |
 |---|---|---|---|
@@ -56,9 +57,9 @@ Antes de começar, leia `${CLAUDE_PLUGIN_ROOT}/docs/RESEARCH-RULES.md` (regras d
 | 15 | design-architecture | 15-architecture.md | |
 
    Ao delegar a qualquer subagente, passe sempre o caminho `research/<slug>/` e peça que as notas brutas fiquem em `research/<slug>/notes/` (nunca em outra pasta).
-4. **Paralelizar** o que é independente: depois da etapa 8, as etapas 9 e 10 podem rodar juntas (subagentes `market-researcher` e `technical-researcher` em uma única mensagem).
-5. **Revisar** com `qa-analyst` ao fim das etapas 11 e 13 e corrigir o que ele apontar.
-6. **Fechar** com o subagente `synthesizer`: ele gera `00-report.md` (resumo executivo com links) e confere citações. Mostre ao usuário um resumo de até 10 linhas e o caminho do relatório.
+5. **Paralelizar** o que é independente: depois da etapa 8, as etapas 9 e 10 podem rodar juntas (subagentes `market-researcher` e `technical-researcher` em uma única mensagem).
+6. **Revisar** com `qa-analyst` ao fim das etapas 11 e 13 e corrigir o que ele apontar.
+7. **Fechar** com o subagente `synthesizer`: ele gera `00-report.md` (resumo executivo com links) e confere citações. Mostre ao usuário um resumo de até 10 linhas e o caminho do relatório.
 
 # Saída
 

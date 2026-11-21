@@ -10,10 +10,10 @@ Reduzir risco com o menor custo possível antes de investir em construção.
 # Entradas
 
 - `06-assumptions.md` (lista "testar primeiro"), `state.json`.
-- Método externo opcional: `pm-product-discovery:brainstorm-experiments-new` ou `pm-product-discovery:brainstorm-experiments-existing`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 
+0. **Método externo (obrigatório se instalado):** se `pm-product-discovery:brainstorm-experiments-new` ou `pm-product-discovery:brainstorm-experiments-existing` estiver na lista de skills disponíveis, invoque-a agora pela Skill tool, passando o contexto completo (outcome, oportunidade-alvo, dores, finalistas, caminhos em `research/<slug>/`; em modo não supervisionado, peça que não faça perguntas). Use a saída como rascunho dos passos abaixo, aplicando marcadores, fontes, template e `state.json` deste plugin, e registre em `decisions` qual método externo usou. Se não estiver instalada, pule este passo. Regras: `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`.
 1. Para cada premissa `high`: "Acreditamos que <premissa>. Saberemos que é verdade se <métrica> atingir <limiar> em <amostra/prazo>."
 2. Escolha o método mais barato que gera evidência suficiente, nesta ordem: pesquisa de mesa → entrevistas de comportamento passado (5–8) → protótipo (clicável, mágico de Oz) → fake door / landing → concierge → spike técnico com tempo limitado.
 3. Defina **antes** o critério de decisão (seguir / pivotar / voltar à OST).

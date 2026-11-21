@@ -126,8 +126,8 @@ class Integracao(unittest.TestCase):
             texto = s.read_text(encoding="utf-8")
             if EXTERNA.search(texto):
                 with self.subTest(skill=s.parent.name):
-                    self.assertIn("Método externo opcional", texto)
-                    self.assertIn("senão, siga os passos abaixo", texto)
+                    self.assertIn("0. **Método externo (obrigatório se instalado):**", texto)
+                    self.assertIn("Se não estiver instalada, pule este passo", texto)
 
 
 class Manifestos(unittest.TestCase):
