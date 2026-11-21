@@ -132,11 +132,12 @@ def glob_secreto(padrao: str) -> bool:
     (por nome, por extensão ou pelas duas últimas partes do caminho). Fail-closed:
     glob que não dá para avaliar é tratado como secreto."""
     texto = normalizar(padrao).lower().replace("[^", "[!")
-    # Fail-closed: classe de caracteres dentro de chaves é ambígua entre parsers.
-    if re.search(r"\{[^}]*[\[\]]", texto):
+    # Fail-closed: classe de caracteres dentro de chaves, ou com vírgula/espaço, é ambígua entre parsers.
+    if re.search(r"\{[^}]*[\[\]]", texto) or re.search(r"\[[^\]]*[,\s]", texto):
         return True
     expansoes: list[str] = []
-    for peca in pecas_de_topo(texto):
+    # O glob inteiro é sempre avaliado; os pedaços só podem acrescentar bloqueios.
+    for peca in [texto, *pecas_de_topo(texto)]:
         expandidas = expandir_chaves(peca)
         if expandidas is None:
             return True

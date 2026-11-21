@@ -239,7 +239,7 @@ class BlockExternalWrites(Base):
         for g in [".e*", "**/.env*", ".en?", "{README.md,.env}", "id_*", "cred*", "**/secrets.*", "*.pem", "*.KEY",
                   "**/*.p12", "*.json", ".[e]nv", "*/credentials", "**/.aws/*", ".{e,x}nv", "{a,.{e,x}nv}",
                   ".[^x]nv", "server.*", "privkey.*", "*.{pem,txt}", "{abc", "a}b", "{.e[n,x]v}", "*.{k[e,x]y}",
-                  "*.md,.env", "*.md .env", "*.ts,*.pem"]:
+                  "*.md,.env", "*.md .env", "*.ts,*.pem", ".e[n,x]v", "*.p[e,x]m", ".e[n x]v"]:
             with self.subTest(glob=g):
                 self.assertEqual(self.decisao("Grep", {"pattern": "KEY", "glob": g}), "deny")
         for g in ["*", "**", "**/*.md", "src/**/*.ts", ".env.example", "*.py", "{*.md,*.ts}", "src/{a,b}/*.ts"]:
