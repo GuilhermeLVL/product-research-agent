@@ -238,7 +238,8 @@ class BlockExternalWrites(Base):
         self.assertEqual(self.decisao("mcp__x_filesystem__read_text_file", {"path": ["/p/.env"]}), "deny")
         for g in [".e*", "**/.env*", ".en?", "{README.md,.env}", "id_*", "cred*", "**/secrets.*", "*.pem", "*.KEY",
                   "**/*.p12", "*.json", ".[e]nv", "*/credentials", "**/.aws/*", ".{e,x}nv", "{a,.{e,x}nv}",
-                  ".[^x]nv", "server.*", "privkey.*", "*.{pem,txt}", "{abc", "a}b"]:
+                  ".[^x]nv", "server.*", "privkey.*", "*.{pem,txt}", "{abc", "a}b", "{.e[n,x]v}", "*.{k[e,x]y}",
+                  "*.md,.env", "*.md .env", "*.ts,*.pem"]:
             with self.subTest(glob=g):
                 self.assertEqual(self.decisao("Grep", {"pattern": "KEY", "glob": g}), "deny")
         for g in ["*", "**", "**/*.md", "src/**/*.ts", ".env.example", "*.py", "{*.md,*.ts}", "src/{a,b}/*.ts"]:

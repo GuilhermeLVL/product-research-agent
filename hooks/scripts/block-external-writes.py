@@ -110,14 +110,37 @@ def expandir_chaves(padrao: str, limite: int = 256) -> list[str] | None:
     return resultado
 
 
+def pecas_de_topo(texto: str) -> list[str]:
+    """Quebra em espaços e em vírgulas fora de chaves: cada pedaço é um glob."""
+    pecas, atual, nivel = [], "", 0
+    for c in texto:
+        if c == "{":
+            nivel += 1
+        elif c == "}":
+            nivel = max(0, nivel - 1)
+        if nivel == 0 and (c == "," or c.isspace()):
+            pecas.append(atual)
+            atual = ""
+            continue
+        atual += c
+    pecas.append(atual)
+    return [x for x in pecas if x.strip()]
+
+
 def glob_secreto(padrao: str) -> bool:
     """Um glob é secreto se alguma expansão casa com um nome secreto representativo
     (por nome, por extensão ou pelas duas últimas partes do caminho). Fail-closed:
     glob que não dá para avaliar é tratado como secreto."""
     texto = normalizar(padrao).lower().replace("[^", "[!")
-    expansoes = expandir_chaves(texto)
-    if expansoes is None:
+    # Fail-closed: classe de caracteres dentro de chaves é ambígua entre parsers.
+    if re.search(r"\{[^}]*[\[\]]", texto):
         return True
+    expansoes: list[str] = []
+    for peca in pecas_de_topo(texto):
+        expandidas = expandir_chaves(peca)
+        if expandidas is None:
+            return True
+        expansoes.extend(expandidas)
     for parte in expansoes:
         parte = parte.strip()
         if not parte or CURINGA_PURO.match(parte) or EXEMPLO.search(parte):
