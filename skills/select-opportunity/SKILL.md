@@ -10,6 +10,7 @@ Focar o ciclo em uma oportunidade — é ela que orienta soluções e a busca de
 # Entradas
 
 - `03-ost.md`, `02-users.md`, `01-outcome.md`, `state.json`.
+- Método externo opcional: `pm-product-discovery:opportunity-solution-tree` (Opportunity Score como sinal extra). Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

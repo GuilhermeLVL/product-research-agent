@@ -10,6 +10,7 @@ Saber o que precisa ser verdade para cada solução funcionar e qual premissa te
 # Entradas
 
 - `05-solutions.md`, `04-target-opportunity.md`, `state.json`.
+- Método externo opcional: `pm-product-discovery:identify-assumptions-new` ou `pm-product-discovery:identify-assumptions-existing`, e `pm-product-discovery:prioritize-assumptions`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

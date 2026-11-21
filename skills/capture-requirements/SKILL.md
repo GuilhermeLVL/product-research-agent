@@ -10,6 +10,7 @@ Requisitos testáveis e rastreáveis, e um escopo de MVP aprovado.
 # Entradas
 
 - `05-solutions.md`, `06-assumptions.md`, `07-experiments.md`, `11-reuse-map.md`, `state.json`.
+- Método externo opcional: `pm-execution:job-stories`, `pm-execution:user-stories`, `pm-execution:test-scenarios`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

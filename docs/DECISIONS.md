@@ -26,6 +26,7 @@ Documentação oficial do Claude Code conferida em 2026-11-20 (code.claude.com/d
 | I7 | Schema ganhou `scope_approved`, `solutions`, `mode`, `stages_done`, `idea`; `references.type` ganhou `app`, `mcp_server`, `content`; `decisions` virou objeto (data, decisão, by, motivo) | Portão de backlog ("escopo aprovado"), modo não supervisionado e rastreio de suposições exigem esses campos |
 | I8 | Pesquisadores gravam notas brutas em `research/<slug>/notes/` e devolvem resumo + caminho | Seção 6 do blueprint ("resumo + caminho do artefato") |
 | I9 | Relatório final em `00-report.md` (synthesizer) | Blueprint não nomeia o arquivo |
+| I11 | phuryn/pm-skills integrado como **biblioteca de métodos opcional**, invocada pelas nossas skills; sem cópia de texto e sem `dependencies` no manifesto | Reaproveita método mantido pela comunidade sem perder portões, evidência e estado; o campo `dependencies` existe no manifesto, mas seu comportamento (instalação automática? marketplace?) não está documentado, e o plugin precisa funcionar sem eles |
 | I10 | `marketplace.json` na raiz do próprio repositório | Permite `/plugin marketplace add <pasta>` local; publicação continua fora da Fase 1 |
 
 ## MCPs da Fase 1

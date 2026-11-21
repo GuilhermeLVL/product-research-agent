@@ -35,6 +35,19 @@ Na instalação, o plugin pede `github_token` (opcional, guardado como segredo).
 
 **Recomendado:** habilite o plugin só nos projetos onde vai pesquisar. Ele adiciona 17 skills, 8 agentes e 4 servidores MCP ao contexto de cada sessão.
 
+## Biblioteca de métodos (opcional, recomendado)
+
+O plugin pode usar as skills de [phuryn/pm-skills](https://github.com/phuryn/pm-skills) (MIT) como fonte de método — roteiro de entrevista, OST, premissas, experimentos, concorrentes, PRD, stories. Elas dão o método; este plugin mantém ordem, portões, evidência e estado. Sem elas, tudo funciona igual.
+
+```
+/plugin marketplace add phuryn/pm-skills
+/plugin install pm-product-discovery@pm-skills
+/plugin install pm-market-research@pm-skills
+/plugin install pm-execution@pm-skills
+```
+
+Mapeamento, regras de uso e revisão de segurança: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
 ## Usar
 
 ```
@@ -68,7 +81,7 @@ research/<slug>/
 | Subagentes (8) | `discovery-coach` (portões e perguntas), `user-researcher`, `market-researcher`, `technical-researcher`, `solution-designer`, `architect` (opus), `qa-analyst` (revisor adversarial, só leitura), `synthesizer` |
 | Hooks (3) | `require-evidence` (`[fato]` sem URL+data e `state.json` fora do schema voltam para correção) · `block-external-writes` (nega segredos e `rm -rf`; pede confirmação para escrita externa e instalação) · `validate-before-build` (`build-product` só com PRD aprovado) |
 | MCPs (4) | GitHub (remoto, somente leitura), Fetch, Memory, Filesystem (restrito ao projeto). Busca web usa o `WebSearch` nativo |
-| Apoio | `templates/` (9), `schemas/research-record.schema.json`, `docs/RESEARCH-RULES.md`, `docs/DECISIONS.md`, `docs/SECURITY.md` |
+| Apoio | `templates/` (9), `schemas/research-record.schema.json`, `docs/RESEARCH-RULES.md`, `docs/INTEGRATIONS.md`, `docs/DECISIONS.md`, `docs/SECURITY.md` |
 
 ### Evidência
 

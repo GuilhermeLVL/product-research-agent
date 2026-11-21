@@ -93,6 +93,43 @@ class Agentes(unittest.TestCase):
                     self.assertIn(nome, existentes)
 
 
+# Skills de phuryn/pm-skills revisadas (v2.3.0, commit 9af7bfd) — ver docs/INTEGRATIONS.md.
+EXTERNAS_REVISADAS = {
+    "pm-product-discovery:interview-script", "pm-product-discovery:summarize-interview",
+    "pm-product-discovery:opportunity-solution-tree", "pm-product-discovery:brainstorm-ideas-new",
+    "pm-product-discovery:brainstorm-ideas-existing", "pm-product-discovery:identify-assumptions-new",
+    "pm-product-discovery:identify-assumptions-existing", "pm-product-discovery:prioritize-assumptions",
+    "pm-product-discovery:brainstorm-experiments-new", "pm-product-discovery:brainstorm-experiments-existing",
+    "pm-market-research:competitor-analysis", "pm-market-research:user-personas",
+    "pm-market-research:sentiment-analysis", "pm-execution:create-prd", "pm-execution:user-stories",
+    "pm-execution:job-stories", "pm-execution:test-scenarios", "pm-execution:pre-mortem",
+    "pm-execution:prioritization-frameworks",
+}
+EXTERNA = re.compile(r"`(pm-[a-z-]+:[a-z-]+)`")
+
+
+class Integracao(unittest.TestCase):
+    def test_skills_so_citam_externas_revisadas_e_documentadas(self):
+        doc = (RAIZ / "docs" / "INTEGRATIONS.md").read_text(encoding="utf-8")
+        citadas = set()
+        for s in (RAIZ / "skills").glob("*/SKILL.md"):
+            citadas.update(EXTERNA.findall(s.read_text(encoding="utf-8")))
+        self.assertTrue(citadas, "nenhuma skill cita método externo")
+        for nome in citadas:
+            with self.subTest(externa=nome):
+                self.assertIn(nome, EXTERNAS_REVISADAS, "skill externa não revisada")
+                curto = nome.split(":")[1]
+                self.assertIn(curto, doc, "skill externa ausente do mapeamento em INTEGRATIONS.md")
+
+    def test_metodo_externo_e_opcional(self):
+        for s in (RAIZ / "skills").glob("*/SKILL.md"):
+            texto = s.read_text(encoding="utf-8")
+            if EXTERNA.search(texto):
+                with self.subTest(skill=s.parent.name):
+                    self.assertIn("Método externo opcional", texto)
+                    self.assertIn("senão, siga os passos abaixo", texto)
+
+
 class Manifestos(unittest.TestCase):
     def test_jsons_validos(self):
         for rel in [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".mcp.json",

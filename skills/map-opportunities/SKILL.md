@@ -10,6 +10,7 @@ Estruturar o espaço do problema para escolher onde atuar.
 # Entradas
 
 - `01-outcome.md`, `02-users.md`, `state.json`.
+- Método externo opcional: `pm-product-discovery:opportunity-solution-tree`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

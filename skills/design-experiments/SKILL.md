@@ -10,6 +10,7 @@ Reduzir risco com o menor custo possível antes de investir em construção.
 # Entradas
 
 - `06-assumptions.md` (lista "testar primeiro"), `state.json`.
+- Método externo opcional: `pm-product-discovery:brainstorm-experiments-new` ou `pm-product-discovery:brainstorm-experiments-existing`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

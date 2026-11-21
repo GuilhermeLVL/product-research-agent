@@ -11,6 +11,7 @@ Descobrir dores reais e frequentes, com citações e fontes — não opiniões s
 
 - `01-outcome.md`, `state.json`. Se o outcome não existe, rode `define-outcome` antes.
 - Notas de entrevista que o usuário trouxer.
+- Método externo opcional: `pm-product-discovery:interview-script`, `pm-product-discovery:summarize-interview`, `pm-market-research:user-personas`, `pm-market-research:sentiment-analysis`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

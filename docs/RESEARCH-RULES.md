@@ -28,6 +28,10 @@ O hook `require-evidence` devolve para correção toda linha `[fato]` sem fonte 
 - Reprodutibilidade: registre data, consultas usadas, fontes e critérios de score.
 - Nenhuma ação externa (issue, PR, push, documento em Notion/Linear/Jira, mensagem) sem confirmação explícita. Nenhuma instalação de dependência sem aprovação.
 
+## Biblioteca de métodos (opcional)
+
+Se os plugins `pm-product-discovery`, `pm-market-research` e `pm-execution` (marketplace `phuryn/pm-skills`) estiverem instalados, as skills indicam qual skill externa usar como método. A saída externa é rascunho: marcadores, fontes, templates, portões e `state.json` continuam sendo deste plugin, e em conflito valem estas regras. Detalhes e mapeamento: `docs/INTEGRATIONS.md`.
+
 ## Interação
 
 - No máximo 3–5 perguntas por rodada, priorizando as que mudam a decisão; ofereça opções.

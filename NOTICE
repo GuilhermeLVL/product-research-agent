@@ -4,8 +4,12 @@ Método e estrutura informados por, sem cópia de texto:
 - gethamster/skills (MIT) — methods/opportunity-solution-tree: pré-requisitos, escolha da
   oportunidade sem esforço, 3 soluções comparadas, premissas por story map, revisão da árvore
   a cada 3–4 entrevistas. https://github.com/gethamster/skills
-- phuryn/pm-skills (MIT) — pm-product-discovery: categorias de risco das premissas, roteiro de
-  entrevista (Mom Test), PRD enxuto com proposta de valor JTBD. https://github.com/phuryn/pm-skills
+- phuryn/pm-skills (MIT, Copyright (c) 2026 Pawel Huryn) — pm-product-discovery: categorias de risco
+  das premissas, roteiro de entrevista (Mom Test), PRD enxuto com proposta de valor JTBD.
+  https://github.com/phuryn/pm-skills
+  Além da inspiração, as skills deste plugin podem INVOCAR (não copiam) skills dos plugins
+  pm-product-discovery, pm-market-research e pm-execution, se o usuário os instalar
+  (ver docs/INTEGRATIONS.md).
 - product-on-purpose/pm-skills (Apache-2.0) — define-opportunity-tree, checklists de qualidade.
   https://github.com/product-on-purpose/pm-skills
 

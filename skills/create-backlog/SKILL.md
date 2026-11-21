@@ -11,6 +11,7 @@ Trabalho executável, pequeno e ordenado por valor e risco.
 
 - `13-prd.md`, `12-requirements.md`, `11-reuse-map.md`, `state.json`.
 - **Portão:** `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/research_validator.py" gate backlog research/<slug>/state.json`. Sem `scope_approved: true`, volte a `capture-requirements`.
+- Método externo opcional: `pm-execution:user-stories`, `pm-execution:prioritization-frameworks`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

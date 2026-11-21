@@ -11,6 +11,7 @@ Um documento de decisão que outra pessoa entende e aprova sem ler toda a pesqui
 
 - Todos os artefatos 01–12, `state.json`.
 - **Portão:** rode `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/research_validator.py" gate prd research/<slug>/state.json`. Se falhar (sem oportunidade-alvo ou sem premissas), diga o que falta e ofereça rodar a etapa — não invente para preencher.
+- Método externo opcional: `pm-execution:create-prd`, `pm-execution:pre-mortem`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 

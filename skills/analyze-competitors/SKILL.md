@@ -12,6 +12,7 @@ Saber como o mercado resolve a oportunidade-alvo, o que frustra os usuários e o
 
 - Itens comerciais da shortlist em `08-references-longlist.md` e/ou nomes em $ARGUMENTS (máx. 5–7: diretos primeiro, depois indiretos e "não consumo").
 - `02-users.md` (dores), `04-target-opportunity.md`.
+- Método externo opcional: `pm-market-research:competitor-analysis`. Se aparecer na lista de skills, invoque para obter o método e trate a saída como rascunho (regras em `${CLAUDE_PLUGIN_ROOT}/docs/INTEGRATIONS.md`); senão, siga os passos abaixo.
 
 # Passos
 
