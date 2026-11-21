@@ -1,0 +1,13 @@
+# Outcome — <projeto>
+
+> Suposições (só em modo não supervisionado): …
+
+**Ideia original:** [opinião do usuário] …
+**Outcome:** <verbo + métrica + público + prazo>
+**Métrica principal:** … (como medir; linha de base, se houver)
+**Métricas de guarda:** … (o que não pode piorar)
+**Critério de sucesso:** … (valor-alvo e prazo)
+**Público-alvo:** …
+**Restrições:** legais (LGPD, menores…) · técnicas · plataforma · orçamento · prazo
+**Não-objetivos:** …
+**Aprovado:** usuário em AAAA-MM-DD | assumido (modo não supervisionado)

@@ -1,0 +1,16 @@
+{
+  "name": "product-research-agent-marketplace",
+  "owner": {
+    "name": "Guilherme"
+  },
+  "plugins": [
+    {
+      "name": "product-research-agent",
+      "source": "./",
+      "description": "Product discovery, pesquisa de referências e especificação com evidências.",
+      "version": "0.1.0",
+      "license": "MIT"
+    }
+  ],
+  "description": "Marketplace local do plugin product-research-agent."
+}

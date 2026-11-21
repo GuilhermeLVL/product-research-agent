@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""PreToolUse (Bash|Read|Grep|Glob|mcp__.*) com pesquisa ativa no projeto.
+
+Pesquisa ativa = existe research/<slug>/state.json na raiz do projeto
+($CLAUDE_PROJECT_DIR) ou no cwd do evento ou em algum diretório acima dele.
+Fora disso o hook não interfere (o plugin fica habilitado em todos os projetos).
+
+- deny: ler segredos (.env, chaves, credenciais) e apagar em massa (rm -rf,
+        find -delete, git clean -f).
+- ask:  escrita externa (gh mutante, git push, curl/wget enviando dados,
+        MCP de escrita) e instalação de dependências.
+
+Filtro por regex no Bash é uma segunda camada e é contornável; a primeira
+camada são as regras de permissão (docs/SECURITY.md).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+# ---------- segredos ----------
+
+EXEMPLO = re.compile(r"\.env\.(example|sample|template|dist)\b")
+SEGREDO = re.compile(
+    r"(^|[/\s=])("
+    r"\.env([.\w*?\[\]-]*)"           # .env, .env.local, .env*, .env.production
+    r"|\.envrc|\.netrc|\.npmrc|\.pypirc|\.git-credentials"
+    r"|[\w.*-]*\.(pem|key|p12|pfx)"
+    r"|id_(rsa|ed25519|ecdsa|dsa)[\w.]*"
+    r"|\.aws/credentials|\.ssh/[\w.*-]+"
+    r"|(credentials|secrets?|service[-_]account)[\w.*-]*\.(json|ya?ml|env|txt)"
+    r"|keys\.env|\.secrets[\w.*-]*"
+    r")($|[\s;|&>)])",
+    re.I,
+)
+# .e*v, .en?, .e[n]v… (globs que podem casar com .env)
+GLOB_ENV = re.compile(r"(^|[/\s=])\.e[\w]*[*?\[][\w*?\[\]]*($|[\s;|&>)])")
+
+
+def normalizar(texto: str) -> str:
+    """Remove aspas e barras de escape: cat '.en'v -> cat .env."""
+    return re.sub(r"[\\'\"]", "", texto)
+
+
+def le_segredo(texto: str) -> bool:
+    limpo = EXEMPLO.sub("", normalizar(texto))
+    return bool(SEGREDO.search(limpo) or GLOB_ENV.search(limpo))
+
+
+# ---------- Bash ----------
+
+def _rm_recursivo_forcado(cmd: str) -> bool:
+    for segmento in re.split(r"[;&|]+|\$\(|`", cmd):
+        if not re.search(r"(^|\s)(sudo\s+)?rm\s", segmento + " "):
+            continue
+        flags = re.findall(r"\s(-{1,2}[\w-]+)", segmento)
+        curtas = "".join(f[1:] for f in flags if not f.startswith("--"))
+        recursivo = re.search(r"[rR]", curtas) or "--recursive" in flags
+        forcado = "f" in curtas or "--force" in flags
+        if recursivo and forcado:
+            return True
+    return False
+
+
+APAGAR_EM_MASSA = [
+    re.compile(r"\bfind\b.*\s-delete\b"),
+    re.compile(r"\bgit(\s+-\S+(\s+[^-\s]\S*)?)*\s+clean\b.*\s-\w*f"),
+]
+
+GLOBAIS_GIT = r"(\s+(-C|-c)\s+\S+|\s+--?[\w-]+(=\S+)?)*"
+GLOBAIS_GH = r"(\s+(-R|--repo)(\s+|=)\S+)*"
+VERBOS_GH = (
+    r"create|edit|close|reopen|comment|merge|delete|fork|review|run|rerun|cancel|set|transfer|archive|unarchive"
+    r"|upload|ready|lock|unlock|pin|unpin|sync|enable|disable|rename|develop|add|remove"
+)
+BASH_ASK = [
+    (re.compile(rf"\bgh{GLOBAIS_GH}\s+(issue|pr|repo|release|gist|label|project|secret|variable|workflow|run|cache|ruleset)"
+                rf"{GLOBAIS_GH}\s+({VERBOS_GH})\b"), "gh escreve no GitHub"),
+    (re.compile(r"\bgh\s+api\b.*(\s(-X|--method)(\s*|=)\s*(POST|PUT|PATCH|DELETE)\b)", re.I), "gh api com método de escrita"),
+    (re.compile(r"\bgh\s+api\b.*\s(-[fF]\S*|--field\S*|--raw-field\S*|--input\S*)"), "gh api com corpo (vira POST)"),
+    (re.compile(rf"\bgit{GLOBAIS_GIT}\s+push\b"), "git push"),
+    (re.compile(r"\bcurl\b.*(\s(-X|--request)(\s*|=)\s*(POST|PUT|PATCH|DELETE)\b"
+                r"|\s(-d\S*|--data\S*|--json\S*|-F\S*|--form\S*|-T\S*|--upload-file\S*))", re.I), "curl enviando dados"),
+    (re.compile(r"\bwget\b.*\s--(post-data|post-file|method|body-data|body-file)\b"), "wget enviando dados"),
+    (re.compile(r"\b(npm|pnpm|yarn|bun)\s+(install|add|i|ci)\b|\bpip3?\s+install\b|\buv\s+(add|pip\s+install|tool\s+install)\b"
+                r"|\b(brew|cargo|gem|go)\s+install\b|\bnpx\s+(-y|--yes)\b"), "instalação de dependência"),
+]
+
+# ---------- MCP ----------
+
+MCP_ESCRITA = re.compile(
+    r"(create|update|delete|remove|send|post|publish|write|edit|share|comment|merge|upload|trash|move|rename|push|fork|^add|^set)",
+    re.I,
+)
+MCP_SO_LEITURA = re.compile(r"^(read|search|get|list|fetch|query|resolve|find|lookup|view|describe)([A-Z_-]|$)", re.I)
+MCP_LIVRE = re.compile(r"^mcp__plugin_product-research-agent_memory__")  # memória local do próprio plugin
+
+
+# ---------- decisão ----------
+
+def raiz_com_pesquisa(cwd: str) -> Path | None:
+    candidatos = []
+    if os.environ.get("CLAUDE_PROJECT_DIR"):
+        candidatos.append(Path(os.environ["CLAUDE_PROJECT_DIR"]))
+    atual = Path(cwd or ".").resolve()
+    candidatos.extend([atual, *atual.parents])
+    for c in candidatos:
+        if any(c.glob("research/*/state.json")):
+            return c
+    return None
+
+
+def decidir(ferramenta: str, entrada: dict) -> tuple[str, str] | None:
+    if ferramenta in ("Read", "Grep", "Glob"):
+        alvo = " ".join(str(entrada.get(k, "")) for k in ("file_path", "path", "pattern", "glob"))
+        if le_segredo(alvo):
+            return "deny", "leitura de segredo (.env, chave ou credencial) bloqueada durante a pesquisa"
+        return None
+    if ferramenta == "Bash":
+        cmd = str(entrada.get("command", ""))
+        if _rm_recursivo_forcado(cmd) or any(p.search(cmd) for p in APAGAR_EM_MASSA):
+            return "deny", "apagar em massa (rm -rf, find -delete, git clean -f) bloqueado durante a pesquisa"
+        if le_segredo(cmd):
+            return "deny", "comando que toca segredo (.env, chave ou credencial) bloqueado durante a pesquisa"
+        for padrao, motivo in BASH_ASK:
+            if padrao.search(cmd):
+                return "ask", motivo
+        return None
+    if ferramenta.startswith("mcp__"):
+        acao = ferramenta.split("__")[-1]
+        caminhos = " ".join(str(v) for k, v in entrada.items()
+                            if k in ("path", "paths", "file_path", "source", "destination", "uri"))
+        if caminhos and le_segredo(caminhos):
+            return "deny", "acesso a segredo (.env, chave ou credencial) via MCP bloqueado durante a pesquisa"
+        if MCP_LIVRE.match(ferramenta) or MCP_SO_LEITURA.match(acao):
+            return None
+        if MCP_ESCRITA.search(acao):
+            return "ask", f"ferramenta MCP que escreve ({acao})"
+    return None
+
+
+def main() -> int:
+    try:
+        evento = json.load(sys.stdin)
+    except (json.JSONDecodeError, ValueError):
+        return 0
+    if not isinstance(evento, dict):
+        return 0
+    entrada = evento.get("tool_input")
+    if not isinstance(entrada, dict):
+        entrada = {}
+    if raiz_com_pesquisa(str(evento.get("cwd") or ".")) is None:
+        return 0
+    resultado = decidir(str(evento.get("tool_name", "")), entrada)
+    if not resultado:
+        return 0
+    decisao, motivo = resultado
+    json.dump(
+        {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decisao,
+                                "permissionDecisionReason": f"product-research-agent: {motivo}."}},
+        sys.stdout,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,17 @@
+{
+  "name": "product-research-agent",
+  "version": "0.1.0",
+  "description": "Product discovery, pesquisa de referências e especificação com evidências: outcome → oportunidades (OST) → soluções → premissas → experimentos → referências → PRD/backlog/arquitetura.",
+  "author": { "name": "Guilherme" },
+  "license": "MIT",
+  "keywords": ["product-discovery", "opportunity-solution-tree", "research", "requirements", "prd", "competitor-analysis", "open-source"],
+  "userConfig": {
+    "github_token": {
+      "type": "string",
+      "title": "Token do GitHub (somente leitura)",
+      "description": "Usado pelo GitHub MCP em modo somente leitura. Pode ser a saída de `gh auth token` ou um fine-grained PAT só com leitura de repositórios públicos.",
+      "sensitive": true,
+      "required": false
+    }
+  }
+}
