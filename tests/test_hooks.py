@@ -124,6 +124,13 @@ class Validador(unittest.TestCase):
         self.assertEqual(rv.problemas_de_evidencia("- [fato] x https://b.com/2024-01-01/post", {})[0][1],
                          "URL sem data de acesso (AAAA-MM-DD)")
 
+    def test_fonte_interna_repo(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = Path(d) / "sources.md"
+            s.write_text("- [S1] Roteador — repo:src/gateway/sttRouter.ts:529 — 2026-11-20 — código\n"
+                         "- [S2] Sem data — repo:src/x.ts\n- [S3] Data só na URL — https://x.com/2026-01-01/p\n", encoding="utf-8")
+            self.assertEqual(set(rv.fontes_registradas(s)), {"1"})
+
     def test_sources_sem_data_nao_vale(self):
         with tempfile.TemporaryDirectory() as d:
             s = Path(d) / "sources.md"

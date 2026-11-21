@@ -84,19 +84,20 @@ def validar_estado(estado: dict) -> list[str]:
 
 FATO = re.compile(r"\[fato\]", re.I)
 URL = re.compile(r"https?://\S+")
+REPO = re.compile(r"\brepo:[\w./-]+(:\d+)?")
 DATA = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 REF_FONTE = re.compile(r"\[S(\d+)\]")
 CERCA = re.compile(r"^\s*(```|~~~)")
 
 
 def fontes_registradas(sources_md: Path) -> dict[str, str]:
-    """Mapa S# -> linha, só para entradas com URL e data de acesso."""
+    """Mapa S# -> linha, só para entradas com (URL ou repo:caminho) e data de acesso."""
     validas: dict[str, str] = {}
     if not sources_md.is_file():
         return validas
     for linha in sources_md.read_text(encoding="utf-8", errors="replace").splitlines():
         m = re.match(r"\s*[-*]?\s*\[S(\d+)\]", linha)
-        if m and URL.search(linha) and DATA.search(linha):
+        if m and (URL.search(linha) or REPO.search(linha)) and DATA.search(URL.sub(" ", linha)):
             validas[m.group(1)] = linha
     return validas
 

@@ -4,7 +4,7 @@
 
 - Tudo vive em `research/<slug>/` no diretório do projeto. `<slug>` em kebab-case.
 - `state.json` é a fonte de verdade (schema: `schemas/research-record.schema.json`). Toda skill lê o estado no início e, ao terminar, atualiza seus campos, `stage` (próxima etapa) e `stages_done`. O hook `require-evidence` valida o JSON a cada gravação.
-- `sources.md`: uma linha por fonte — `- [S#] Título — URL — AAAA-MM-DD — tipo` (site, review, repo, doc, artigo, fórum, entrevista). Sem URL e data, a fonte não vale.
+- `sources.md`: uma linha por fonte — `- [S#] Título — URL — AAAA-MM-DD — tipo` (site, review, repo, doc, artigo, fórum, entrevista). Fonte interna do próprio projeto (código, doc, medição versionada): `- [S#] Título — repo:caminho/arquivo.ts:linha — AAAA-MM-DD — código`. Sem URL (ou `repo:`) e data, a fonte não vale.
 - Grave artefatos com as ferramentas nativas Write/Edit.
 
 ## Marcadores obrigatórios
