@@ -336,3 +336,60 @@ class ValidateBeforeBuild(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProtectResearch(Base):
+    def escrever(self, conteudo: dict) -> dict:
+        r = rodar("protect-research.py", {"tool_name": "Write", "cwd": str(self.cwd),
+                                          "tool_input": {"file_path": str(self.pasta / "state.json"),
+                                                         "content": json.dumps(conteudo)}})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout) if r.stdout.strip() else {}
+
+    def test_nega_recriar_pesquisa_existente(self):
+        self.criar_pesquisa(stage="create-backlog", stages_done=["define-outcome", "discover-users"])
+        saida = self.escrever(estado_minimo())
+        self.assertEqual(saida["hookSpecificOutput"]["permissionDecision"], "deny")
+        self.assertIn("create-backlog", saida["hookSpecificOutput"]["permissionDecisionReason"])
+        self.assertIn("define-outcome", saida["hookSpecificOutput"]["permissionDecisionReason"])
+
+    def test_nega_trocar_created_at(self):
+        self.criar_pesquisa()
+        saida = self.escrever(estado_minimo(created_at="2027-01-01"))
+        self.assertEqual(saida["hookSpecificOutput"]["permissionDecision"], "deny")
+
+    def test_permite_avancar_e_criar(self):
+        self.assertEqual(self.escrever(estado_minimo()), {})  # ainda não existe
+        self.criar_pesquisa(stages_done=["define-outcome"])
+        self.assertEqual(self.escrever(estado_minimo(stages_done=["define-outcome", "discover-users"])), {})
+
+
+class RevalidacaoCompleta(Base):
+    def test_mudar_sources_revalida_todos_os_artefatos(self):
+        self.criar_pesquisa()
+        (self.pasta / "sources.md").write_text("- [S1] A — https://a.com — 2026-11-20\n", encoding="utf-8")
+        (self.pasta / "09-competitors.md").write_text("- [fato] x [S1]\n", encoding="utf-8")
+        os_ = self.pasta / "10-open-source"
+        os_.mkdir()
+        (os_ / "o-r.md").write_text("- [fato] licença MIT [S7]\n", encoding="utf-8")
+        arq = self.pasta / "_arquivo-antigo"
+        arq.mkdir()
+        (arq / "velho.md").write_text("- [fato] ignorado\n", encoding="utf-8")
+        evento = {"tool_name": "Edit", "cwd": str(self.cwd), "tool_input": {"file_path": str(self.pasta / "sources.md")}}
+        r = rodar("require-evidence.py", evento)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("10-open-source/o-r.md:1", r.stderr)
+        self.assertNotIn("09-competitors", r.stderr)
+        self.assertNotIn("velho", r.stderr)
+
+
+class CliEvidence(Base):
+    def test_subpasta_usa_sources_da_pesquisa(self):
+        self.criar_pesquisa()
+        (self.pasta / "sources.md").write_text("- [S2] R — https://github.com/o/r — 2026-11-20\n", encoding="utf-8")
+        sub = self.pasta / "10-open-source"
+        sub.mkdir()
+        (sub / "o-r.md").write_text("- [fato] MIT [S2]\n", encoding="utf-8")
+        r = subprocess.run([sys.executable, str(SCRIPTS / "research_validator.py"), "evidence", str(sub / "o-r.md")],
+                           capture_output=True, text=True, timeout=10)
+        self.assertEqual(r.returncode, 0, r.stderr)

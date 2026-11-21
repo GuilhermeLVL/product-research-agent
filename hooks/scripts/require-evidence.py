@@ -70,7 +70,15 @@ def main() -> int:
             return 2
         return 0
 
-    if arquivo.suffix != ".md" or dentro == ("sources.md",):
+    if dentro == ("sources.md",):
+        # Fontes mudaram: revalida todos os artefatos (referências [S#] podem ter quebrado).
+        erros = rv.problemas_da_pesquisa(pesquisa)
+        if erros:
+            print("require-evidence: depois desta mudança em sources.md, há referências quebradas:\n  "
+                  + "\n  ".join(erros[:20]) + "\nRestaure as entradas [S#] ou corrija os artefatos.", file=sys.stderr)
+            return 2
+        return 0
+    if arquivo.suffix != ".md":
         return 0
     fontes = rv.fontes_registradas(pesquisa / "sources.md")
     problemas = rv.problemas_de_evidencia(arquivo.read_text(encoding="utf-8", errors="replace"), fontes)

@@ -19,7 +19,7 @@ Antes de começar, leia `${CLAUDE_PLUGIN_ROOT}/docs/RESEARCH-RULES.md` (regras d
 
 # Passos
 
-1. **Iniciar ou retomar.** Se não existe pesquisa: crie `research/<slug>/`, `sources.md` vazio e `state.json` exatamente com este esqueleto (o hook rejeita campos faltando):
+1. **Iniciar ou retomar.** **Antes de criar qualquer arquivo**, liste `research/` (Glob `research/*/state.json`). Se já existe uma pesquisa para esta ideia (mesmo slug ou mesma `idea`), **leia o `state.json` e continue de `stage`**: não recrie a pasta nem reescreva artefatos de `stages_done` (o hook `protect-research` nega). Se não existe pesquisa: crie `research/<slug>/`, `sources.md` vazio e `state.json` exatamente com este esqueleto (o hook rejeita campos faltando):
 
 ```json
 {

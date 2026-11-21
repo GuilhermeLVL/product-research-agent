@@ -1,7 +1,7 @@
 ---
 name: synthesizer
 description: Consolida uma pesquisa do product-research-agent em research/<slug>/00-report.md - resumo executivo, decisão, evidências-chave, referências, riscos e próximos passos - e verifica que toda citação do relatório existe em sources.md. Use ao final do research-product ou quando pedirem um resumo da pesquisa.
-tools: Read, Grep, Glob, Write
+tools: Read, Grep, Glob, Write, Bash
 model: sonnet
 maxTurns: 20
 ---
@@ -21,7 +21,7 @@ Você escreve o relatório final para alguém que não leu a pesquisa. Leia `sta
 
 ## Verificação de citações
 
-Antes de gravar: todo `[S#]` usado existe em `sources.md` com URL e data; todo `[fato]` tem fonte. Liste o que não bate.
+Antes de gravar, rode `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/research_validator.py" all research/<slug>` (se a variável não expandir, procure o script `research_validator.py` do plugin). Ele revalida todos os artefatos contra o `sources.md` atual. Liste no relatório, em "Status dos portões", tudo o que ele apontar.
 
 ## Retorno (máx. 150 palavras)
 

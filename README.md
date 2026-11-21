@@ -79,7 +79,7 @@ research/<slug>/
 |---|---|
 | Skills (17) | `research-product` (orquestrador), `define-outcome`, `discover-users`, `map-opportunities`, `select-opportunity`, `generate-solutions`, `map-assumptions`, `design-experiments`, `discover-references`, `analyze-competitors`, `analyze-open-source`, `reuse-resources`, `capture-requirements`, `write-prd`, `create-backlog`, `design-architecture`, `build-product` (stub, só invocação explícita) |
 | Subagentes (8) | `discovery-coach` (portões e perguntas), `user-researcher`, `market-researcher`, `technical-researcher`, `solution-designer`, `architect` (opus), `qa-analyst` (revisor adversarial, só leitura), `synthesizer` |
-| Hooks (3) | `require-evidence` (`[fato]` sem URL+data e `state.json` fora do schema voltam para correção) · `block-external-writes` (nega segredos e `rm -rf`; pede confirmação para escrita externa e instalação) · `validate-before-build` (`build-product` só com PRD aprovado) |
+| Hooks (4) | `require-evidence` (`[fato]` sem URL+data e `state.json` fora do schema voltam para correção) · `block-external-writes` (nega segredos e `rm -rf`; pede confirmação para escrita externa e instalação) · `validate-before-build` (`build-product` só com PRD aprovado) · `protect-research` (não recria pesquisa existente) |
 | MCPs (4) | GitHub (remoto, somente leitura), Fetch, Memory, Filesystem (restrito ao projeto). Busca web usa o `WebSearch` nativo |
 | Apoio | `templates/` (9), `schemas/research-record.schema.json`, `docs/RESEARCH-RULES.md`, `docs/INTEGRATIONS.md`, `docs/DECISIONS.md`, `docs/SECURITY.md` |
 

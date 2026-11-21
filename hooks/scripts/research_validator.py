@@ -10,6 +10,7 @@
 Uso:
   research_validator.py state <state.json>
   research_validator.py evidence <arquivo.md>
+  research_validator.py all <research/slug>
   research_validator.py gate <prd|backlog|build> <state.json>
 """
 from __future__ import annotations
@@ -140,6 +141,34 @@ def problemas_de_evidencia(texto: str, fontes: dict[str, str]) -> list[tuple[int
     return problemas
 
 
+def problemas_da_pesquisa(pasta: Path) -> list[str]:
+    """Revalida todos os .md de research/<slug>/ contra o sources.md atual."""
+    fontes = fontes_registradas(pasta / "sources.md")
+    erros = []
+    for arq in sorted(pasta.rglob("*.md")):
+        rel = arq.relative_to(pasta)
+        if arq.name == "sources.md" or rel.parts[0].startswith("_"):
+            continue  # pastas com "_" (ex.: _arquivo-*) ficam fora da validação
+        for n, motivo, trecho in problemas_de_evidencia(arq.read_text(encoding="utf-8", errors="replace"), fontes):
+            erros.append(f"{rel}:{n}: {motivo}: {trecho[:120]}")
+    return erros
+
+
+def regressao_de_estado(antigo: object, novo: object) -> list[str]:
+    """Novo state.json não pode apagar etapas concluídas nem desaprovar o que foi aprovado."""
+    if not isinstance(antigo, dict) or not isinstance(novo, dict):
+        return []
+    feitas_antes = set(antigo.get("stages_done") or [])
+    feitas_agora = set(novo.get("stages_done") or []) if isinstance(novo.get("stages_done"), list) else set()
+    perdidas = sorted(feitas_antes - feitas_agora)
+    erros = []
+    if perdidas:
+        erros.append(f"apagaria etapas já concluídas: {', '.join(perdidas)}")
+    if antigo.get("created_at") and novo.get("created_at") and antigo["created_at"] != novo["created_at"]:
+        erros.append(f"trocaria created_at ({antigo['created_at']} -> {novo['created_at']}): parece pesquisa nova por cima da existente")
+    return erros
+
+
 # ---------- portões ----------
 
 def checar_portao(portao: str, estado: object) -> list[str]:
@@ -182,10 +211,13 @@ def main(argv: list[str]) -> int:
             return 1
         erros = validar_estado(estado)
     elif comando == "evidence":
-        caminho = Path(argv[2])
-        fontes = fontes_registradas(caminho.parent / "sources.md")
+        caminho = Path(argv[2]).resolve()
+        pasta = next((p for p in caminho.parents if p.parent.name == "research"), caminho.parent)
+        fontes = fontes_registradas(pasta / "sources.md")
         erros = [f"linha {n}: {m}: {t[:140]}" for n, m, t in
                  problemas_de_evidencia(caminho.read_text(encoding="utf-8"), fontes)]
+    elif comando == "all":
+        erros = problemas_da_pesquisa(Path(argv[2]))
     elif comando == "gate" and len(argv) == 4:
         try:
             estado = json.loads(Path(argv[3]).read_text(encoding="utf-8"))
