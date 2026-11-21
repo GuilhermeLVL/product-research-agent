@@ -232,6 +232,19 @@ class BlockExternalWrites(Base):
                 self.assertEqual(self.decisao("Bash", {"command": cmd}), "ask")
         self.assertEqual(self.decisao("Grep", {"pattern": "KEY", "glob": ".env*"}), "deny")
 
+    def test_revisao_de_seguranca_listas_e_globs(self):
+        self.criar_pesquisa()
+        self.assertEqual(self.decisao("mcp__x_filesystem__read_multiple_files", {"paths": ["/p/README.md", "/p/.env"]}), "deny")
+        self.assertEqual(self.decisao("mcp__x_filesystem__read_text_file", {"path": ["/p/.env"]}), "deny")
+        for g in [".e*", "**/.env*", ".en?", "{README.md,.env}", "id_*", "cred*", "**/secrets.*"]:
+            with self.subTest(glob=g):
+                self.assertEqual(self.decisao("Grep", {"pattern": "KEY", "glob": g}), "deny")
+        for g in ["*", "*.json", "**/*.md", "src/**/*.ts", ".env.example"]:
+            with self.subTest(glob=g):
+                self.assertIsNone(self.decisao("Grep", {"pattern": "KEY", "glob": g}))
+        self.assertEqual(self.decisao("Glob", {"pattern": "**/.env*"}), "deny")
+        self.assertIsNone(self.decisao("Glob", {"pattern": "**/*.md"}))
+
     def test_cd_para_subpasta_nao_desliga(self):
         self.criar_pesquisa()
         r = rodar("block-external-writes.py", {"tool_name": "Bash", "tool_input": {"command": "cat ../../.env"},

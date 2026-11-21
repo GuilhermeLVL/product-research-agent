@@ -15,6 +15,7 @@ camada são as regras de permissão (docs/SECURITY.md).
 """
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import re
@@ -48,6 +49,36 @@ def normalizar(texto: str) -> str:
 def le_segredo(texto: str) -> bool:
     limpo = EXEMPLO.sub("", normalizar(texto))
     return bool(SEGREDO.search(limpo) or GLOB_ENV.search(limpo))
+
+
+NOMES_SECRETOS = [
+    ".env", ".env.local", ".env.development", ".env.production", ".env.test", ".envrc", ".netrc", ".npmrc",
+    ".pypirc", ".git-credentials", "id_rsa", "id_ed25519", "id_ecdsa", "credentials", "credentials.json",
+    "secrets.json", "secret.json", "service-account.json", "keys.env", "server.key", "server.pem", "cert.p12",
+]
+
+
+def valores(v: object) -> list[str]:
+    """Achata listas/tuplas: cada caminho é checado sozinho."""
+    if isinstance(v, (list, tuple)):
+        return [s for item in v for s in valores(item)]
+    return [str(v)] if v not in (None, "") else []
+
+
+def caminho_secreto(caminho: str) -> bool:
+    return le_segredo(caminho) or le_segredo(Path(caminho).name)
+
+
+def glob_secreto(padrao: str) -> bool:
+    """Glob que casa com nome de arquivo secreto. Ignora globs que começam com
+    curinga (\"*\", \"*.json\"), que o ripgrep já filtra como ocultos/gitignored."""
+    for parte in re.split(r"[{},]", normalizar(padrao)):
+        base = parte.strip().rsplit("/", 1)[-1]
+        if not base or base[0] in "*?[":
+            continue
+        if any(fnmatch.fnmatchcase(nome, base) for nome in NOMES_SECRETOS) and not EXEMPLO.search(base):
+            return True
+    return False
 
 
 # ---------- Bash ----------
@@ -115,8 +146,9 @@ def raiz_com_pesquisa(cwd: str) -> Path | None:
 
 def decidir(ferramenta: str, entrada: dict) -> tuple[str, str] | None:
     if ferramenta in ("Read", "Grep", "Glob"):
-        alvo = " ".join(str(entrada.get(k, "")) for k in ("file_path", "path", "pattern", "glob"))
-        if le_segredo(alvo):
+        caminhos = valores(entrada.get("file_path")) + valores(entrada.get("path"))
+        globs = valores(entrada.get("glob")) + (valores(entrada.get("pattern")) if ferramenta == "Glob" else [])
+        if any(caminho_secreto(c) for c in caminhos) or any(glob_secreto(g) or caminho_secreto(g) for g in globs):
             return "deny", "leitura de segredo (.env, chave ou credencial) bloqueada durante a pesquisa"
         return None
     if ferramenta == "Bash":
@@ -131,9 +163,9 @@ def decidir(ferramenta: str, entrada: dict) -> tuple[str, str] | None:
         return None
     if ferramenta.startswith("mcp__"):
         acao = ferramenta.split("__")[-1]
-        caminhos = " ".join(str(v) for k, v in entrada.items()
-                            if k in ("path", "paths", "file_path", "source", "destination", "uri"))
-        if caminhos and le_segredo(caminhos):
+        caminhos = [c for k, v in entrada.items()
+                    if k in ("path", "paths", "file_path", "source", "destination", "uri") for c in valores(v)]
+        if any(caminho_secreto(c) for c in caminhos):
             return "deny", "acesso a segredo (.env, chave ou credencial) via MCP bloqueado durante a pesquisa"
         if MCP_LIVRE.match(ferramenta) or MCP_SO_LEITURA.match(acao):
             return None

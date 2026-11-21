@@ -28,7 +28,7 @@ Os hooks de guarda só agem quando há pesquisa ativa (`research/*/state.json` e
 ```json
 {
   "permissions": {
-    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(~/.ssh/**)", "Bash(rm -rf:*)", "Bash(git push:*)"],
+    "deny": ["Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(rm -rf:*)", "Bash(git push:*)"],
     "ask": ["Bash(gh issue create:*)", "Bash(gh pr create:*)"]
   }
 }
