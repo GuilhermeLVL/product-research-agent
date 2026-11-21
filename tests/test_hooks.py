@@ -236,10 +236,11 @@ class BlockExternalWrites(Base):
         self.criar_pesquisa()
         self.assertEqual(self.decisao("mcp__x_filesystem__read_multiple_files", {"paths": ["/p/README.md", "/p/.env"]}), "deny")
         self.assertEqual(self.decisao("mcp__x_filesystem__read_text_file", {"path": ["/p/.env"]}), "deny")
-        for g in [".e*", "**/.env*", ".en?", "{README.md,.env}", "id_*", "cred*", "**/secrets.*"]:
+        for g in [".e*", "**/.env*", ".en?", "{README.md,.env}", "id_*", "cred*", "**/secrets.*", "*.pem", "*.KEY",
+                  "**/*.p12", "*.json", ".[e]nv", "*/credentials", "**/.aws/*"]:
             with self.subTest(glob=g):
                 self.assertEqual(self.decisao("Grep", {"pattern": "KEY", "glob": g}), "deny")
-        for g in ["*", "*.json", "**/*.md", "src/**/*.ts", ".env.example"]:
+        for g in ["*", "**", "**/*.md", "src/**/*.ts", ".env.example", "*.py", "{*.md,*.ts}"]:
             with self.subTest(glob=g):
                 self.assertIsNone(self.decisao("Grep", {"pattern": "KEY", "glob": g}))
         self.assertEqual(self.decisao("Glob", {"pattern": "**/.env*"}), "deny")

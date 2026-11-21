@@ -34,6 +34,7 @@ Os hooks de guarda só agem quando há pesquisa ativa (`research/*/state.json` e
 }
 ```
 
+- Grep/Glob: globs que podem alcançar um segredo (ex.: `*.pem`, `*.json`, `.e*`) são negados durante a pesquisa; o curinga puro (`*`, `**`) e buscas sem glob dependem das regras de permissão acima e do ripgrep ignorar arquivos ocultos/gitignored.
 - Falsos positivos aceitos: qualquer comando que cite `.env` (ex.: `echo .env >> .gitignore`) é negado durante a pesquisa; rode-o fora da pesquisa ou ajuste à mão.
 - `ask` depende do modo de permissão da sessão; em modo `bypassPermissions` o comportamento não está documentado.
 - Servidores MCP locais (`npx`/`uvx`) baixam pacotes do registry na primeira execução; fixe versões se precisar de reprodutibilidade estrita.

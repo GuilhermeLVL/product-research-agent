@@ -51,11 +51,16 @@ def le_segredo(texto: str) -> bool:
     return bool(SEGREDO.search(limpo) or GLOB_ENV.search(limpo))
 
 
+# Nomes representativos de segredos (fixos e por extensão/prefixo), usados para
+# testar se um glob pode alcançar um segredo.
 NOMES_SECRETOS = [
     ".env", ".env.local", ".env.development", ".env.production", ".env.test", ".envrc", ".netrc", ".npmrc",
-    ".pypirc", ".git-credentials", "id_rsa", "id_ed25519", "id_ecdsa", "credentials", "credentials.json",
-    "secrets.json", "secret.json", "service-account.json", "keys.env", "server.key", "server.pem", "cert.p12",
+    ".pypirc", ".git-credentials", ".secrets", ".secrets.json", "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa",
+    "credentials", "credentials.json", "credentials.yml", "secrets.json", "secrets.yaml", "secret.json",
+    "service-account.json", "service_account.json", "keys.env", "chave.key", "chave.pem", "cert.p12", "cert.pfx",
+    ".ssh/id_rsa", ".aws/credentials",
 ]
+CURINGA_PURO = re.compile(r"^[*/]+$")  # "*", "**", "**/*": ficam a cargo das regras de permissão
 
 
 def valores(v: object) -> list[str]:
@@ -70,14 +75,17 @@ def caminho_secreto(caminho: str) -> bool:
 
 
 def glob_secreto(padrao: str) -> bool:
-    """Glob que casa com nome de arquivo secreto. Ignora globs que começam com
-    curinga (\"*\", \"*.json\"), que o ripgrep já filtra como ocultos/gitignored."""
-    for parte in re.split(r"[{},]", normalizar(padrao)):
-        base = parte.strip().rsplit("/", 1)[-1]
-        if not base or base[0] in "*?[":
+    """Um glob é secreto se casa com algum nome secreto representativo
+    (por nome, por extensão ou pelas duas últimas partes do caminho)."""
+    for parte in re.split(r"[{},]", normalizar(padrao).lower()):
+        parte = parte.strip()
+        if not parte or CURINGA_PURO.match(parte) or EXEMPLO.search(parte):
             continue
-        if any(fnmatch.fnmatchcase(nome, base) for nome in NOMES_SECRETOS) and not EXEMPLO.search(base):
-            return True
+        base = parte.rsplit("/", 1)[-1]
+        cauda = "/".join(parte.split("/")[-2:])
+        for nome in NOMES_SECRETOS:
+            if fnmatch.fnmatchcase(nome.rsplit("/", 1)[-1], base) or ("/" in nome and fnmatch.fnmatchcase(nome, cauda)):
+                return True
     return False
 
 
