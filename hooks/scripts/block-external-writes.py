@@ -57,7 +57,8 @@ NOMES_SECRETOS = [
     ".env", ".env.local", ".env.development", ".env.production", ".env.test", ".envrc", ".netrc", ".npmrc",
     ".pypirc", ".git-credentials", ".secrets", ".secrets.json", "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa",
     "credentials", "credentials.json", "credentials.yml", "secrets.json", "secrets.yaml", "secret.json",
-    "service-account.json", "service_account.json", "keys.env", "chave.key", "chave.pem", "cert.p12", "cert.pfx",
+    "service-account.json", "service_account.json", "keys.env", "server.key", "server.pem", "privkey.pem",
+    "x.key", "x.pem", "chave.key", "chave.pem", "cert.p12", "cert.pfx", "x.p12", "x.pfx",
     ".ssh/id_rsa", ".aws/credentials",
 ]
 CURINGA_PURO = re.compile(r"^[*/]+$")  # "*", "**", "**/*": ficam a cargo das regras de permissão
@@ -74,10 +75,50 @@ def caminho_secreto(caminho: str) -> bool:
     return le_segredo(caminho) or le_segredo(Path(caminho).name)
 
 
+def expandir_chaves(padrao: str, limite: int = 256) -> list[str] | None:
+    """Expande {a,b} (inclusive aninhado). None = não dá para avaliar com segurança."""
+    resultado, pendentes = [], [padrao]
+    while pendentes:
+        atual = pendentes.pop()
+        inicio = atual.find("{")
+        if inicio == -1:
+            if "}" in atual:
+                return None
+            resultado.append(atual)
+            if len(resultado) > limite:
+                return None
+            continue
+        nivel, fim, cortes = 0, -1, []
+        for i in range(inicio, len(atual)):
+            c = atual[i]
+            if c == "{":
+                nivel += 1
+            elif c == "}":
+                nivel -= 1
+                if nivel == 0:
+                    fim = i
+                    break
+            elif c == "," and nivel == 1:
+                cortes.append(i)
+        if fim == -1:
+            return None
+        bordas = [inicio, *cortes, fim]
+        opcoes = [atual[bordas[k] + 1:bordas[k + 1]] for k in range(len(bordas) - 1)]
+        pendentes.extend(atual[:inicio] + o + atual[fim + 1:] for o in opcoes)
+        if len(pendentes) + len(resultado) > limite:
+            return None
+    return resultado
+
+
 def glob_secreto(padrao: str) -> bool:
-    """Um glob é secreto se casa com algum nome secreto representativo
-    (por nome, por extensão ou pelas duas últimas partes do caminho)."""
-    for parte in re.split(r"[{},]", normalizar(padrao).lower()):
+    """Um glob é secreto se alguma expansão casa com um nome secreto representativo
+    (por nome, por extensão ou pelas duas últimas partes do caminho). Fail-closed:
+    glob que não dá para avaliar é tratado como secreto."""
+    texto = normalizar(padrao).lower().replace("[^", "[!")
+    expansoes = expandir_chaves(texto)
+    if expansoes is None:
+        return True
+    for parte in expansoes:
         parte = parte.strip()
         if not parte or CURINGA_PURO.match(parte) or EXEMPLO.search(parte):
             continue
