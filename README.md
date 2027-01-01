@@ -1,118 +1,144 @@
-# product-research-agent
+# Product Research Agent
 
-Plugin do Claude Code que conduz **product discovery profissional + pesquisa de referências + especificação**, com evidência rastreável e guardrails determinísticos.
+**A Claude Code plugin that takes a product idea to approved requirements. A claim without a source goes back for correction.**
 
-```
-Outcome → Usuários/dores → Oportunidades (OST) → Oportunidade-alvo → Soluções → Premissas → Experimentos
-→ Referências (GitHub, web, apps) → Reaproveitamento → Requisitos → PRD → Backlog → Arquitetura → (Build)
-```
+English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-Princípio: **não buscar referências antes de definir outcome e oportunidade-alvo.** Referências servem a uma oportunidade escolhida, não a uma ideia vaga.
+![A research note with two claims that lack a valid source, and the real answers of the hooks that refused them](docs/readme/guards.webp)
 
-## Requisitos
+*Real output of the plugin's guards on a sample note. The plugin works in Brazilian Portuguese: `[fato]` marks a fact and `[inferência]` an inference.*
 
-- Claude Code com suporte a plugins (`claude plugin validate` disponível)
-- `python3` ≥ 3.10 (hooks; só biblioteca padrão)
-- `gh` autenticado (`gh auth status`) — usado pelo pesquisador técnico
-- Para os MCPs: `uvx` (fetch, Python ≥ 3.11.5) e Node ≥ 24 com `npx` (memory, filesystem)
+**[See it in the portfolio](https://full-stack-ai-portfolio.vercel.app/projects?p=pesquisa)** · [Research rules](docs/RESEARCH-RULES.md) · [Design decisions](docs/DECISIONS.md)
 
-## Instalar
+Built with Claude Code skills, subagents, hooks and MCP. The guards are plain Python with no dependencies.
 
-Teste rápido, sem instalar:
+## The problem
+
+Building got fast. Finding out that nobody asked for the product still takes months.
+
+An agent can do the research, with two risks. It may invent a number and write it with confidence. It may also jump straight to features, because that is the easy part. This plugin is for founders, product managers and developers who want the research done in order, with sources they can open.
+
+## How it works
+
+1. **You give it one sentence**, such as "finance app for couples".
+2. **It starts with the outcome and the people**, before looking at any competitor or repository.
+3. **Specialist subagents research in parallel** and save their notes as files in your project.
+4. **It stops at five decisions** and waits for you: outcome, target opportunity, three finalist solutions, MVP scope and PRD.
+5. **It ends with a PRD, a backlog and an initial architecture**, plus a list of every source with link and date.
+
+If you leave halfway, run the command again. It continues from the stage where it stopped.
+
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/architecture-dark.svg">
+  <img alt="Fifteen stages from outcome to architecture. Stages 1, 4, 5, 12 and 13 wait for a person. Below, eight subagents and four guards in code." src="docs/readme/architecture.svg">
+</picture>
+
+The `research-product` skill is the orchestrator. It reads `state.json`, calls the skill of the current stage and hands work to the subagents. The hooks run outside the model, on every write and every command.
+
+## Design decisions
+
+| Decision | Why | What it costs |
+| :-- | :-- | :-- |
+| Evidence is checked by a script | A prompt asks for sources. A hook that rejects the write makes sure they are there. | It checks that a link and a date exist. Whether the page supports the claim is the critic's job. |
+| The problem comes before the references | Looking at competitors first leads to copying a solution nobody needed. | It takes longer to reach something that looks like a product. |
+| State lives in files | `state.json` follows a JSON Schema, so a run can stop and resume, and you can read everything in Git. | The model has to keep the file valid. A hook refuses it when it is not. |
+| The critic cannot edit | `qa-analyst` has only read tools. It points at problems and someone else fixes them. | One extra round before moving on. |
+| The PRD is never approved by assumption | In unattended mode the plugin may assume some answers. This one always needs you. | An unattended run still ends with one question for you. |
+
+## Patterns in the code
+
+| Pattern | Where |
+| :-- | :-- |
+| Orchestrator with specialist workers | [`skills/research-product/SKILL.md`](skills/research-product/SKILL.md), [`agents/`](agents) |
+| Guardrails as hooks, outside the model | [`hooks/hooks.json`](hooks/hooks.json), [`hooks/scripts/`](hooks/scripts) |
+| Stage gates | [`hooks/scripts/research_validator.py`](hooks/scripts/research_validator.py) (`checar_portao`) |
+| State validated by schema | [`schemas/research-record.schema.json`](schemas/research-record.schema.json) |
+| Fail closed: an unexpected error blocks the build | [`hooks/scripts/validate-before-build.py`](hooks/scripts/validate-before-build.py) |
+| Least privilege, with tools declared per agent | [`agents/`](agents) |
+
+## Where AI is used, and where it is not
+
+**AI** does the research: eight subagents for guidance, users, market, technical search, solutions, architecture, criticism and synthesis.
+
+**Code** holds four lines the model cannot cross:
+
+- A fact without a link and an access date goes back for correction.
+- Reading secrets and mass deletion are denied, and writing to outside services asks you first.
+- A finished stage cannot be erased by starting over.
+- The build command is blocked until the PRD is approved.
+
+## How it was tested
+
+- **51 automated tests** cover the guards and the plugin structure. They passed on 1 January 2027.
+- `claude plugin validate .` passes.
+- The quality of the research itself has not been measured yet. An evaluation is on the roadmap.
+
+## Install and use
+
+You need Claude Code, Python 3.10 or newer and an authenticated [`gh`](https://cli.github.com). The MCP servers also use `uvx` and Node 24 with `npx`.
 
 ```bash
-claude --plugin-dir /caminho/para/product-research-agent
+git clone https://github.com/GuilhermeLVL/product-research-agent.git
+claude --plugin-dir ./product-research-agent
 ```
 
-Instalação via marketplace local:
+Inside Claude Code:
 
+```text
+/product-research-agent:research-product "finance app for couples"
 ```
-/plugin marketplace add /caminho/para/product-research-agent
+
+To install it for good:
+
+```text
+/plugin marketplace add GuilhermeLVL/product-research-agent
 /plugin install product-research-agent@product-research-agent-marketplace
 ```
 
-Na instalação, o plugin pede `github_token` (opcional, guardado como segredo). Pode usar a saída de `gh auth token` ou um fine-grained PAT só de leitura. Sem token, o GitHub MCP não conecta e o pesquisador usa o `gh`.
+The GitHub token it asks for is optional and only needs read access. Without it, the technical researcher uses `gh`. I suggest enabling the plugin only in the projects where you do research, because its skills, agents and servers take up context.
 
-**Recomendado:** habilite o plugin só nos projetos onde vai pesquisar. Ele adiciona 17 skills, 8 agentes e 4 servidores MCP ao contexto de cada sessão.
-
-## Biblioteca de métodos (opcional, recomendado)
-
-O plugin pode usar as skills de [phuryn/pm-skills](https://github.com/phuryn/pm-skills) (MIT) como fonte de método — roteiro de entrevista, OST, premissas, experimentos, concorrentes, PRD, stories. Elas dão o método; este plugin mantém ordem, portões, evidência e estado. Sem elas, tudo funciona igual.
-
-```
-/plugin marketplace add phuryn/pm-skills
-/plugin install pm-product-discovery@pm-skills
-/plugin install pm-market-research@pm-skills
-/plugin install pm-execution@pm-skills
-```
-
-Mapeamento, regras de uso e revisão de segurança: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
-
-## Usar
-
-```
-/product-research-agent:research-product "app de finanças para casais"
-```
-
-- O orquestrador cria `research/<slug>/` com `state.json` e segue as etapas na ordem, pausando para sua aprovação em: outcome, oportunidade-alvo, 3 soluções finalistas, escopo do MVP e PRD.
-- Rode de novo para **retomar** da etapa pendente.
-- Sem perguntas (execução não supervisionada): `/product-research-agent:research-product "<ideia>" --sem-perguntas`. As suposições ficam no topo de cada artefato e em `decisions`. O PRD nunca é aprovado por suposição.
-- Etapa avulsa: `/product-research-agent:analyze-open-source firefly-iii/firefly-iii actualbudget/actual`.
-- Modo Build (stub da Fase 1): `/product-research-agent:build-product <slug>`. Só roda com `prd_approved: true` e aponta o fluxo de implementação.
-
-### O que é gerado
-
-```
-research/<slug>/
-├── state.json                 # estado e portões (schemas/research-record.schema.json)
-├── sources.md                 # [S#] Título — URL — AAAA-MM-DD — tipo
-├── 00-report.md               # resumo executivo (synthesizer)
-├── 01-outcome.md … 09-competitors.md
-├── 10-open-source/<owner>-<repo>.md
-├── 11-reuse-map.md … 15-architecture.md
-└── notes/                     # notas brutas dos subagentes
-```
-
-## Componentes
-
-| Tipo | Itens |
-|---|---|
-| Skills (17) | `research-product` (orquestrador), `define-outcome`, `discover-users`, `map-opportunities`, `select-opportunity`, `generate-solutions`, `map-assumptions`, `design-experiments`, `discover-references`, `analyze-competitors`, `analyze-open-source`, `reuse-resources`, `capture-requirements`, `write-prd`, `create-backlog`, `design-architecture`, `build-product` (stub, só invocação explícita) |
-| Subagentes (8) | `discovery-coach` (portões e perguntas), `user-researcher`, `market-researcher`, `technical-researcher`, `solution-designer`, `architect` (opus), `qa-analyst` (revisor adversarial, só leitura), `synthesizer` |
-| Hooks (4) | `require-evidence` (`[fato]` sem URL+data e `state.json` fora do schema voltam para correção) · `block-external-writes` (nega segredos e `rm -rf`; pede confirmação para escrita externa e instalação) · `validate-before-build` (`build-product` só com PRD aprovado) · `protect-research` (não recria pesquisa existente) |
-| MCPs (4) | GitHub (remoto, somente leitura), Fetch, Memory, Filesystem (restrito ao projeto). Busca web usa o `WebSearch` nativo |
-| Apoio | `templates/` (9), `schemas/research-record.schema.json`, `docs/RESEARCH-RULES.md`, `docs/INTEGRATIONS.md`, `docs/DECISIONS.md`, `docs/SECURITY.md` |
-
-### Evidência
-
-| Marcador | Exige |
-|---|---|
-| `[fato]` | URL + data de acesso na linha, ou `[S#]` registrado em `sources.md` com URL e data |
-| `[inferência]` | dizer de quais fontes vem |
-| `[opinião do usuário]` | nada — e não vale como validação de mercado |
-| `[hipótese]` | vira premissa em `06-assumptions.md` |
-
-## Permissões recomendadas
-
-Os hooks cobrem o essencial durante uma pesquisa. Para reforçar, veja o bloco de `permissions` em [docs/SECURITY.md](docs/SECURITY.md).
-
-## Desenvolvimento
+Run the tests:
 
 ```bash
-python3 -m unittest discover -s tests -v   # hooks, validador, frontmatter, templates, manifestos, plugin validate
-claude plugin validate .
+python3 -m unittest discover -s tests -v
 ```
 
-## Privacidade
+### What you get
 
-O plugin não coleta telemetria. Ele conecta ao GitHub MCP remoto (api.githubcopilot.com; ver a [política de privacidade do GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)) e acessa as páginas que a pesquisa abrir. Os artefatos ficam no seu projeto.
+```text
+research/<slug>/
+├── state.json          stage, approvals and decisions
+├── sources.md          every source, with link and date
+├── 00-report.md        executive summary
+├── 01-outcome.md … 15-architecture.md
+├── 10-open-source/     one file per repository analyzed
+└── notes/              raw notes from the subagents
+```
 
-## Roadmap
+## Known limits
 
-- **Fase 1 (atual):** 17 skills, 8 subagentes, 3 hooks, templates, schema, 4 MCPs, testes.
-- **Fase 2:** Context7, exportação (Notion/Linear/Jira/GitHub Issues, sempre com confirmação), Postgres para histórico, score automatizado de repositórios via API do GitHub.
-- **Fase 3:** `build-product` completo, evals (`claude plugin eval`), marketplace próprio, catálogo de skills/MCPs de terceiros com revisão de segurança.
+- `build-product` is a stub. It checks the approval, summarizes the plan and points to a build workflow. It writes no code.
+- The secret filter on shell commands is a second layer and can be bypassed. The permission rules in [docs/SECURITY.md](docs/SECURITY.md) are the real boundary.
+- Prompts, templates and messages are in Brazilian Portuguese.
+- The guards on commands only act in a project that has an active research, so they stay out of your other work.
+- The local MCP servers download their packages on first use, without a pinned version.
 
-## Créditos
+## Project structure
 
-Método: Teresa Torres (Opportunity Solution Tree), David Bland (assumption mapping), Rob Fitzpatrick (*The Mom Test*), JTBD. Projetos da comunidade consultados em [NOTICE](NOTICE).
+```text
+skills/      17 skills, one per stage plus the orchestrator and the build stub
+agents/      8 subagents
+hooks/       4 guards and the validator they share
+schemas/     JSON Schema of the research state
+templates/   PRD, backlog, opportunity tree and others
+docs/        rules, decisions, integrations and security
+tests/       tests for the hooks and the structure
+```
+
+## Credits and license
+
+The method draws on Teresa Torres (Opportunity Solution Tree), David Bland (assumption mapping), Rob Fitzpatrick (*The Mom Test*) and Jobs to be Done. Community projects are listed in [NOTICE](NOTICE). If you install [phuryn/pm-skills](https://github.com/phuryn/pm-skills), the plugin uses it as a library of methods: see [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
+[MIT](LICENSE). Built by [Guilherme Pinheiro de Oliveira](https://full-stack-ai-portfolio.vercel.app/).
